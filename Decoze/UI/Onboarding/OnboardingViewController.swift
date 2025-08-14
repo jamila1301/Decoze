@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class OnboardingViewController: UIViewController {
+final class OnboardingViewController: UIViewController {
     
     private let topImageView: UIImageView = {
         let v = UIImageView()
@@ -117,7 +117,8 @@ class OnboardingViewController: UIViewController {
     }
     
     @objc private func didTapGetStartedButton() {
-        
+        let vc = SignUpViewController()
+        self.navigationController?.pushViewController(vc, animated: true)
     }
 }
 
