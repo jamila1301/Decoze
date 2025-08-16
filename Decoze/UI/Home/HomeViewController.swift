@@ -8,9 +8,7 @@
 import UIKit
 
 final class HomeViewController: UIViewController {
-    
-    var userId: String = ""
-    
+        
     override func viewDidLoad() {
         super.viewDidLoad()
     }

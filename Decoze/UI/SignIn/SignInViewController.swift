@@ -352,7 +352,7 @@ final class SignInViewController: UIViewController {
         guard isValid else { return }
         
         if let userExist = manager.checkUser(email: emailTextField.text ?? "", password: passwordTextField.text ?? "") {
-            let vc = HomeViewController()
+            let vc = BaseTabBar()
             vc.userId = userExist.id ?? ""
             self.navigationController?.pushViewController(vc, animated: true)
         } else {
