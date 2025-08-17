@@ -30,6 +30,7 @@ final class BaseTabBar: UITabBarController {
         
         UITabBar.appearance().unselectedItemTintColor = .lightGrayBorder
         UITabBar.appearance().tintColor = .yellowPrimary
+        UITabBar.appearance().backgroundColor = .screenBackground
         
         let homeVC = HomeViewController()
         let homeNavVC = UINavigationController(rootViewController: homeVC)
