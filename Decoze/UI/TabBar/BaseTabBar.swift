@@ -24,13 +24,26 @@ final class BaseTabBar: UITabBarController {
     private func setupUI() {
         view.backgroundColor = .screenBackground
         
-        UINavigationBar.appearance().titleTextAttributes = [
+        let navAppearance = UINavigationBarAppearance()
+        navAppearance.configureWithOpaqueBackground()
+        navAppearance.backgroundColor = .screenBackground
+        navAppearance.titleTextAttributes = [
             .foregroundColor: UIColor.white
         ]
         
-        UITabBar.appearance().unselectedItemTintColor = .lightGrayBorder
-        UITabBar.appearance().tintColor = .yellowPrimary
-        UITabBar.appearance().backgroundColor = .screenBackground
+        UINavigationBar.appearance().standardAppearance = navAppearance
+        UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
+        
+        let tabAppearance = UITabBarAppearance()
+        tabAppearance.configureWithOpaqueBackground()
+        tabAppearance.backgroundColor = .screenBackground
+        tabAppearance.stackedLayoutAppearance.selected.iconColor = .yellowPrimary
+        tabAppearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor.yellowPrimary]
+        tabAppearance.stackedLayoutAppearance.normal.iconColor = .lightGrayBorder
+        tabAppearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.lightGrayBorder]
+        
+        UITabBar.appearance().standardAppearance = tabAppearance
+        UITabBar.appearance().scrollEdgeAppearance = tabAppearance
         
         let homeVC = HomeViewController()
         let homeNavVC = UINavigationController(rootViewController: homeVC)

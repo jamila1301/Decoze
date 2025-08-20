@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3B4C8D142E522E370080512B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 3B4C8D132E522E370080512B /* Kingfisher */; };
 		3B8A54DF2E4B5DFC000B992A /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3B8A54DE2E4B5DFC000B992A /* SnapKit */; };
 /* End PBXBuildFile section */
 
@@ -40,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B4C8D142E522E370080512B /* Kingfisher in Frameworks */,
 				3B8A54DF2E4B5DFC000B992A /* SnapKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -84,6 +86,7 @@
 			name = Decoze;
 			packageProductDependencies = (
 				3B8A54DE2E4B5DFC000B992A /* SnapKit */,
+				3B4C8D132E522E370080512B /* Kingfisher */,
 			);
 			productName = Decoze;
 			productReference = 3B8A54BF2E4B5375000B992A /* Decoze.app */;
@@ -115,6 +118,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3B8A54DD2E4B5DFC000B992A /* XCRemoteSwiftPackageReference "SnapKit" */,
+				3B4C8D122E522E370080512B /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3B8A54C02E4B5375000B992A /* Products */;
@@ -346,6 +350,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		3B4C8D122E522E370080512B /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.5.0;
+			};
+		};
 		3B8A54DD2E4B5DFC000B992A /* XCRemoteSwiftPackageReference "SnapKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SnapKit/SnapKit.git";
@@ -357,6 +369,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		3B4C8D132E522E370080512B /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3B4C8D122E522E370080512B /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
 		3B8A54DE2E4B5DFC000B992A /* SnapKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3B8A54DD2E4B5DFC000B992A /* XCRemoteSwiftPackageReference "SnapKit" */;
