@@ -9,7 +9,7 @@ import UIKit
 
 final class CategoryItemsTableViewCell: UITableViewCell {
     
-    private var itemsList: [Product] = []
+    private var itemsList: [CategoryItemsCollectionViewCell.Item] = []
     
     private lazy var collectionView: UICollectionView = {
         
@@ -53,8 +53,11 @@ final class CategoryItemsTableViewCell: UITableViewCell {
 }
 
 extension CategoryItemsTableViewCell {
-    func configure(products: [Product]) {
-        self.itemsList = products
+    struct Item {
+        let itemsList: [CategoryItemsCollectionViewCell.Item]
+    }
+    func configure(item: Item) {
+        self.itemsList = item.itemsList
         self.collectionView.reloadData()
     }
 }
@@ -66,7 +69,7 @@ extension CategoryItemsTableViewCell: UICollectionViewDelegate, UICollectionView
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         if let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CategoryItemsCollectionViewCell.identifier, for: indexPath) as? CategoryItemsCollectionViewCell {
-            cell.configure(product: itemsList[indexPath.row])
+            cell.configure(item: itemsList[indexPath.row])
             return cell
         }
         return UICollectionViewCell()

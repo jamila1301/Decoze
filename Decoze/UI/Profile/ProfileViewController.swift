@@ -20,7 +20,7 @@ final class ProfileViewController: UIViewController {
     
     private let fullNameLabel: UILabel = {
         let v = UILabel()
-        v.text = "Your fullName"
+        v.text = "Your Name"
         v.font = .systemFont(ofSize: 20, weight: .bold)
         v.textAlignment = .center
         v.textColor = .yellowPrimary

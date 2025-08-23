@@ -10,7 +10,7 @@ import UIKit
 enum CategoryCellType {
     case category(CategoryCategoriesTableViewCell.Item)
     case separate
-    case items
+    case items(CategoryItemsTableViewCell.Item)
 }
 
 final class CategoryViewController: UIViewController {
@@ -28,7 +28,7 @@ final class CategoryViewController: UIViewController {
             .init(title: "Dining")
         ])),
         .separate,
-        .items
+        .items(.init(itemsList: []))
     ]
     
     private let categoryMap: [String: [String]] = [
@@ -78,17 +78,17 @@ final class CategoryViewController: UIViewController {
     
     private func fetchAllProducts() {
         ProductsNetworkService.shared.fetchProducts { result in
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let model):
-                    if let products = model.data {
-                        self.allProducts = products
-                        self.filteredProducts = products
-                        self.tableView.reloadData()
-                    }
-                case .failure(let error):
-                    print("Error fetching products: \(error)")
+            switch result {
+            case .success(let model):
+                if let products = model.data {
+                    self.allProducts = products
+                    self.filteredProducts = products
                 }
+            case .failure(let error):
+                print("Error fetching products: \(error)")
+            }
+            DispatchQueue.main.async {
+                self.tableView.reloadData()
             }
         }
     }
@@ -118,7 +118,16 @@ extension CategoryViewController: UITableViewDelegate, UITableViewDataSource {
             }
         case .items:
             if let cell = tableView.dequeueReusableCell(withIdentifier: CategoryItemsTableViewCell.identifier, for: indexPath) as? CategoryItemsTableViewCell {
-                cell.configure(products: filteredProducts)
+                let items = filteredProducts.map { product in
+                    CategoryItemsCollectionViewCell.Item(
+                        image: product.image_path ?? "",
+                        title: product.category ?? "",
+                        productName: product.name ?? "",
+                        price: "$ \(product.price ?? 0.0)",
+                        rating: "4.5"
+                    )
+                }
+                cell.configure(item: .init(itemsList: items))
                 return cell
             }
         }
@@ -127,7 +136,7 @@ extension CategoryViewController: UITableViewDelegate, UITableViewDataSource {
 }
 
 extension CategoryViewController: CategoryCategoriesTableViewCellDelegate {
-    func didSelectCategory(category: String) {
+    func didSelectCategory(category: String, indexPath: IndexPath) {
         if category == "All" {
             filteredProducts = allProducts
         } else if let subcategories = categoryMap[category] {

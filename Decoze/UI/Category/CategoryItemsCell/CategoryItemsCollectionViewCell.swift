@@ -172,11 +172,18 @@ final class CategoryItemsCollectionViewCell: UICollectionViewCell {
 }
 
 extension CategoryItemsCollectionViewCell {
-    func configure(product: Product) {
-        self.productImageView.downloadImage(from: product.image_path ?? "")
-        self.titleLabel.text = product.category
-        self.productNameLabel.text = product.name
-        self.priceLabel.text = "$ \(product.price ?? 0)"
+    struct Item {
+        let image: String
+        let title: String
+        let productName: String
+        let price: String
+        let rating: String
+    }
+    func configure(item: Item) {
+        self.productImageView.downloadImage(from: item.image)
+        self.titleLabel.text = item.title
+        self.productNameLabel.text = item.productName
+        self.priceLabel.text = item.price
         self.ratingLabel.text = "4.5"
     }
 }

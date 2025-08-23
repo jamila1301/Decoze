@@ -9,6 +9,8 @@ import UIKit
 
 final class SignInViewController: UIViewController {
     
+    private var isRemembered = false
+    
     private let manager: CoreUsersDataManager = CoreUsersDataManager()
     
     private let topLabel: UILabel = {
@@ -38,10 +40,11 @@ final class SignInViewController: UIViewController {
         return v
     }()
     
-    private let rememberMeCheckBox: UIButton = {
+    private lazy var rememberMeCheckBox: UIButton = {
         let v = UIButton(type: .system)
         v.setImage(.rectangle, for: .normal)
         v.tintColor = .lightGray
+        v.addTarget(self, action: #selector(didTapRememberMe), for: .touchUpInside)
         return v
     }()
     
@@ -150,10 +153,15 @@ final class SignInViewController: UIViewController {
         v.alignment = .center
         v.spacing = 8
         v.distribution = .fillProportionally
+        v.isUserInteractionEnabled = true
         return v
     }()
     
-    private let rememberView: UIView = UIView()
+    private let rememberView: UIView = {
+        let v = UIView()
+        v.isUserInteractionEnabled = true
+        return v
+    }()
     
     private let middleStackView: UIStackView = {
         let v = UIStackView()
@@ -258,6 +266,11 @@ final class SignInViewController: UIViewController {
         }
         rememberView.addSubview(rememberStackView)
         
+        rememberView.snp.makeConstraints { make in
+            make.height.equalTo(6)
+            make.horizontalEdges.equalToSuperview()
+        }
+        
         [facebookView, googleView, appleView].forEach { v in
             socialStackView.addArrangedSubview(v)
         }
@@ -332,6 +345,15 @@ final class SignInViewController: UIViewController {
     
     @objc private func didTapSignUpButton() {
         self.navigationController?.popViewController(animated: true)
+    }
+    
+    @objc private func didTapRememberMe() {
+        isRemembered.toggle()
+        if isRemembered {
+            rememberMeCheckBox.setImage(.rectangleFill, for: .normal)
+        } else {
+            rememberMeCheckBox.setImage(.rectangle, for: .normal)
+        }
     }
     
     @objc private func didTapSignInButton() {
