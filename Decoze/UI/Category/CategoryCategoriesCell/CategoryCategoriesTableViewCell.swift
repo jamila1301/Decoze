@@ -8,14 +8,14 @@
 import UIKit
 
 protocol CategoryCategoriesTableViewCellDelegate {
-    func didSelectCategory(category: String)
+    func didSelectCategory(category: String, indexPath: IndexPath)
 }
 
 final class CategoryCategoriesTableViewCell: UITableViewCell {
     
     private var selectedIndex: Int = 0
     
-    var delegate: CategoryCategoriesTableViewCellDelegate?
+    var delegate: CategoryCategoriesTableViewCellDelegate? = nil
     
     private var categoryList: [CategoryCategoriesCollectionViewCell.Item] = []
     
@@ -76,7 +76,6 @@ extension CategoryCategoriesTableViewCell: UICollectionViewDelegate, UICollectio
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         if let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CategoryCategoriesCollectionViewCell.identifier, for: indexPath) as? CategoryCategoriesCollectionViewCell {
             cell.configure(item: categoryList[indexPath.row])
-            cell.isSelected = indexPath.row == selectedIndex
             return cell
         }
         return UICollectionViewCell()
@@ -85,7 +84,7 @@ extension CategoryCategoriesTableViewCell: UICollectionViewDelegate, UICollectio
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         selectedIndex = indexPath.row
         collectionView.reloadData()
-        delegate?.didSelectCategory(category: categoryList[indexPath.row].title)
+        delegate?.didSelectCategory(category: categoryList[indexPath.row].title, indexPath: indexPath)
     }
 }
 

@@ -9,6 +9,8 @@ import UIKit
 
 final class SignUpViewController: UIViewController {
     
+    private var isRemembered = false
+    
     private let manager: CoreUsersDataManager = CoreUsersDataManager()
     
     private let topLabel: UILabel = {
@@ -39,10 +41,11 @@ final class SignUpViewController: UIViewController {
         return v
     }()
     
-    private let rememberMeCheckBox: UIButton = {
+    private lazy var rememberMeCheckBox: UIButton = {
         let v = UIButton(type: .system)
         v.setImage(.rectangle, for: .normal)
         v.tintColor = .lightGray
+        v.addTarget(self, action: #selector(didTapRememberMe), for: .touchUpInside)
         return v
     }()
     
@@ -151,15 +154,20 @@ final class SignUpViewController: UIViewController {
         v.alignment = .center
         v.spacing = 8
         v.distribution = .fillProportionally
+        v.isUserInteractionEnabled = true
         return v
     }()
     
-    private let rememberView: UIView = UIView()
+    private let rememberView: UIView = {
+        let v = UIView()
+        v.isUserInteractionEnabled = true
+        return v
+    }()
     
     private let middleStackView: UIStackView = {
         let v = UIStackView()
         v.axis = .vertical
-        v.spacing = 26
+        v.spacing = 23
         return v
     }()
     
@@ -286,6 +294,11 @@ final class SignUpViewController: UIViewController {
         rememberStackView.snp.makeConstraints { make in
             make.center.equalToSuperview()
         }
+        
+        rememberView.snp.makeConstraints { make in
+            make.height.equalTo(6)
+            make.horizontalEdges.equalToSuperview()
+        }
                 
         mainStackView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(30)
@@ -334,6 +347,15 @@ final class SignUpViewController: UIViewController {
     @objc private func didTapSignInButton() {
         let vc = SignInViewController()
         self.navigationController?.pushViewController(vc, animated: true)
+    }
+    
+    @objc private func didTapRememberMe() {
+        isRemembered.toggle()
+        if isRemembered {
+            rememberMeCheckBox.setImage(.rectangleFill, for: .normal)
+        } else {
+            rememberMeCheckBox.setImage(.rectangle, for: .normal)
+        }
     }
     
     @objc private func didTapSignUpButton() {
