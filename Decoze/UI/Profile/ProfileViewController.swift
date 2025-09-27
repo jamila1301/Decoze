@@ -215,6 +215,7 @@ final class ProfileViewController: UIViewController {
     
     private func setupNavigationBarLeftButton() {
         let leftButton = UIBarButtonItem(image: .arrowLeft, style: .done, target: self, action: #selector(didTapLeftButton))
+        leftButton.tintColor = .screenBackground
         navigationItem.setLeftBarButton(leftButton, animated: true)
     }
     

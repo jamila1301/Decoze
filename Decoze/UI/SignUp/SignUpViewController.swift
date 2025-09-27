@@ -244,6 +244,7 @@ final class SignUpViewController: UIViewController {
         
     private func setupNavigationBarLeftButton() {
         let leftButton = UIBarButtonItem(image: .arrowLeft, style: .done, target: self, action: #selector(didTapLeftButton))
+        leftButton.tintColor = .screenBackground
         navigationItem.setLeftBarButton(leftButton, animated: true)
     }
     
@@ -345,8 +346,7 @@ final class SignUpViewController: UIViewController {
     }
     
     @objc private func didTapSignInButton() {
-        let vc = SignInViewController()
-        self.navigationController?.pushViewController(vc, animated: true)
+        self.navigationController?.popViewController(animated: true)
     }
     
     @objc private func didTapRememberMe() {

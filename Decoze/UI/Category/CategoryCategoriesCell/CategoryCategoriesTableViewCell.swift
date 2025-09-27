@@ -7,7 +7,7 @@
 
 import UIKit
 
-protocol CategoryCategoriesTableViewCellDelegate {
+protocol CategoryCategoriesTableViewCellDelegate: AnyObject {
     func didSelectCategory(category: String, indexPath: IndexPath)
 }
 
@@ -15,7 +15,7 @@ final class CategoryCategoriesTableViewCell: UITableViewCell {
     
     private var selectedIndex: Int = 0
     
-    var delegate: CategoryCategoriesTableViewCellDelegate? = nil
+    weak var delegate: CategoryCategoriesTableViewCellDelegate?
     
     private var categoryList: [CategoryCategoriesCollectionViewCell.Item] = []
     

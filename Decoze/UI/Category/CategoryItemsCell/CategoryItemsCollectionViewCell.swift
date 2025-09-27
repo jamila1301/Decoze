@@ -7,9 +7,14 @@
 
 import UIKit
 
+protocol CategoryItemsCollectionViewCellDelegate: AnyObject {
+    func didTapAddToCart(item: CategoryItemsCollectionViewCell.Item)
+}
+
 final class CategoryItemsCollectionViewCell: UICollectionViewCell {
     
     private var isFavorite = false
+    weak var delegate: CategoryItemsCollectionViewCellDelegate?
     
     private let productImageView: UIImageView = {
         let v = UIImageView()
@@ -91,16 +96,11 @@ final class CategoryItemsCollectionViewCell: UICollectionViewCell {
         return v
     }()
     
-    private lazy var addImageView: UIImageView = {
-        let v = UIImageView()
-        v.image = .addIcon
-        v.contentMode = .center
-        v.layer.cornerRadius = 12
-        v.clipsToBounds = true
-        
+    private lazy var addButton: UIButton = {
+        let v = UIButton(type: .system)
+        v.setImage(.addIcon, for: .normal)
         v.isUserInteractionEnabled = true
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTapAdd))
-        v.addGestureRecognizer(tapGesture)
+        v.addTarget(self, action: #selector(didTapAdd), for: .touchUpInside)
         return v
     }()
     
@@ -122,7 +122,7 @@ final class CategoryItemsCollectionViewCell: UICollectionViewCell {
             mainStackView.addArrangedSubview(v)
         }
         
-        [mainStackView, favoriteImageView, addImageView].forEach { v in
+        [mainStackView, favoriteImageView, addButton].forEach { v in
             mainView.addSubview(v)
         }
         
@@ -152,7 +152,7 @@ final class CategoryItemsCollectionViewCell: UICollectionViewCell {
             make.size.equalTo(12)
         }
         
-        addImageView.snp.makeConstraints { make in
+        addButton.snp.makeConstraints { make in
             make.trailing.equalToSuperview().inset(10)
             make.bottom.equalToSuperview().inset(10)
             make.size.equalTo(20)
@@ -168,22 +168,33 @@ final class CategoryItemsCollectionViewCell: UICollectionViewCell {
         }
     }
     
-    @objc private func didTapAdd() {}
+    @objc private func didTapAdd() {
+        guard let item = currentItem else {
+            return
+        }
+        delegate?.didTapAddToCart(item: item)
+    }
+    
+    private var currentItem: Item?
+
 }
 
 extension CategoryItemsCollectionViewCell {
     struct Item {
+        let id: String
         let image: String
         let title: String
         let productName: String
         let price: String
         let rating: String
     }
+    
     func configure(item: Item) {
+        self.currentItem = item
         self.productImageView.downloadImage(from: item.image)
         self.titleLabel.text = item.title
         self.productNameLabel.text = item.productName
         self.priceLabel.text = item.price
-        self.ratingLabel.text = "4.5"
+        self.ratingLabel.text = item.rating
     }
 }

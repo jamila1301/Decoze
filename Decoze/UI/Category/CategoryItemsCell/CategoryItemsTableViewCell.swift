@@ -7,7 +7,13 @@
 
 import UIKit
 
+protocol CategoryItemsTableViewCellDelegate: AnyObject {
+    func didTapAddToCart(item: CategoryItemsCollectionViewCell.Item)
+}
+
 final class CategoryItemsTableViewCell: UITableViewCell {
+    
+    weak var collectionViewDelegate: CategoryItemsTableViewCellDelegate?
     
     private var itemsList: [CategoryItemsCollectionViewCell.Item] = []
     
@@ -70,8 +76,15 @@ extension CategoryItemsTableViewCell: UICollectionViewDelegate, UICollectionView
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         if let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CategoryItemsCollectionViewCell.identifier, for: indexPath) as? CategoryItemsCollectionViewCell {
             cell.configure(item: itemsList[indexPath.row])
+            cell.delegate = self
             return cell
         }
         return UICollectionViewCell()
+    }
+}
+
+extension CategoryItemsTableViewCell: CategoryItemsCollectionViewCellDelegate {
+    func didTapAddToCart(item: CategoryItemsCollectionViewCell.Item) {
+        collectionViewDelegate?.didTapAddToCart(item: item)
     }
 }
