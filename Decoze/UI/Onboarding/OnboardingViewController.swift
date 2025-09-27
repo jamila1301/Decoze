@@ -117,7 +117,7 @@ final class OnboardingViewController: UIViewController {
     }
     
     @objc private func didTapGetStartedButton() {
-        let vc = SignUpViewController()
+        let vc = SignInViewController()
         self.navigationController?.pushViewController(vc, animated: true)
     }
 }

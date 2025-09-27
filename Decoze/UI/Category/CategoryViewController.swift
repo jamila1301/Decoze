@@ -55,6 +55,7 @@ final class CategoryViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Categories"
+        view.backgroundColor = .screenBackground
         setupUI()
         setupNavigationBarLeftButton()
         fetchAllProducts()
@@ -62,11 +63,11 @@ final class CategoryViewController: UIViewController {
     
     private func setupNavigationBarLeftButton() {
         let leftButton = UIBarButtonItem(image: .arrowLeft, style: .done, target: self, action: #selector(didTapLeftButton))
+        leftButton.tintColor = .screenBackground
         navigationItem.setLeftBarButton(leftButton, animated: true)
     }
     
     private func setupUI() {
-        view.backgroundColor = .screenBackground
         view.addSubview(tableView)
         
         tableView.snp.makeConstraints { make in
@@ -85,7 +86,7 @@ final class CategoryViewController: UIViewController {
                     self.filteredProducts = products
                 }
             case .failure(let error):
-                print("Error fetching products: \(error)")
+                print(error)
             }
             DispatchQueue.main.async {
                 self.tableView.reloadData()
@@ -120,14 +121,16 @@ extension CategoryViewController: UITableViewDelegate, UITableViewDataSource {
             if let cell = tableView.dequeueReusableCell(withIdentifier: CategoryItemsTableViewCell.identifier, for: indexPath) as? CategoryItemsTableViewCell {
                 let items = filteredProducts.map { product in
                     CategoryItemsCollectionViewCell.Item(
+                        id: product.id ?? UUID().uuidString,
                         image: product.image_path ?? "",
                         title: product.category ?? "",
                         productName: product.name ?? "",
-                        price: "$ \(product.price ?? 0.0)",
+                        price: String(format: "$ %.2f", product.price ?? 0.0),
                         rating: "4.5"
                     )
                 }
                 cell.configure(item: .init(itemsList: items))
+                cell.collectionViewDelegate = self
                 return cell
             }
         }
@@ -148,5 +151,17 @@ extension CategoryViewController: CategoryCategoriesTableViewCellDelegate {
             filteredProducts = []
         }
         tableView.reloadData()
+    }
+}
+
+extension CategoryViewController: CategoryItemsTableViewCellDelegate {
+    func didTapAddToCart(item: CategoryItemsCollectionViewCell.Item) {
+        let cartItem = CartProductTableViewCell.Item(
+            id: item.id,
+            image: item.image,
+            name: item.productName,
+            price: item.price
+        )
+        CartManager.shared.addItem(cartItem)
     }
 }
