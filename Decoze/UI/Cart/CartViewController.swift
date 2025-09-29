@@ -7,20 +7,15 @@
 
 import UIKit
 
-enum CartCellType {
-    case category(item: CartProductTableViewCell.Item, count: Int)
-}
-
 final class CartViewController: UIViewController {
     
-    private var cellTypes: [CartCellType] = []
+    private let vm = CartViewModel()
     
     private let centerLabel: UILabel = {
         let v = UILabel()
         v.text = "Your cart is empty"
         v.textColor = .yellowPrimary
         v.font = .systemFont(ofSize: 20, weight: .bold)
-        v.isHidden = true
         return v
     }()
     
@@ -170,25 +165,10 @@ final class CartViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        vm.delegate = self
         title = "My Cart"
         view.backgroundColor = .screenBackground
         setupUI()
-        setupNavigationBarLeftButton()
-        CartManager.shared.onCartUpdated = { [weak self] in
-            self?.updateCart()
-        }
-        updateCart()
-    }
-    
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        updateCart()
-    }
-    
-    private func setupNavigationBarLeftButton() {
-        let leftButton = UIBarButtonItem(image: .arrowLeft, style: .done, target: self, action: #selector(didTapLeftButton))
-        leftButton.tintColor = .screenBackground
-        navigationItem.setLeftBarButton(leftButton, animated: true)
     }
     
     private func setupUI() {
@@ -253,73 +233,45 @@ final class CartViewController: UIViewController {
         }
     }
     
-    private func updateCart() {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.cellTypes = CartManager.shared.getCart()
-            self.updateUI()
-            self.updateTotals()
-            self.tableView.reloadData()
-        }
-    }
-    
-    private func updateUI() {
-        let hasProducts = !cellTypes.isEmpty
-        centerLabel.isHidden = hasProducts
-        tableView.isHidden = !hasProducts
-        summaryView.isHidden = !hasProducts
-        if hasProducts {
-            tableView.reloadData()
-        }
-    }
-    
-    private func updateTotals() {
-        var subtotal: Double = 0
-        for cellType in cellTypes {
-            switch cellType {
-            case .category(let item, let count):
-                let priceString = item.price.replacingOccurrences(of: "$", with: "").trimmingCharacters(in: .whitespaces)
-                guard let price = Double(priceString) else {
-                    continue
-                }
-                subtotal += price * Double(count)
-            }
-        }
-        let tax: Double = 25
-        let delivery: Double = 100
-        let total = subtotal + tax + delivery
-        
-        subtotalPriceLabel.text = String(format: "$%.2f", subtotal)
-        totalPriceLabel.text = String(format: "$%.2f", total)
-    }
-    
-    @objc private func didTapLeftButton() {
-        self.navigationController?.popViewController(animated: true)
-    }
-    
     @objc private func didTapCheckout() {}
 }
 
 extension CartViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return cellTypes.count
+        return vm.cellTypes.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cellType = cellTypes[indexPath.row]
+        let cellType = vm.cellTypes[indexPath.row]
         
         switch cellType {
         case .category(let item, let count):
             if let cell = tableView.dequeueReusableCell(withIdentifier: CartProductTableViewCell.identifier, for: indexPath) as? CartProductTableViewCell {
                 cell.configure(item: item, initialCount: count)
-                
-                cell.onCountChange = { newCount in
-                    CartManager.shared.updateItem(withId: item.id, count: newCount)
+                cell.onCountChange = { [weak self] newCount in
+                    self?.vm.updateItemCount(for: item.id, count: newCount)
                 }
                 
                 return cell
             }
         }
         return UITableViewCell()
+    }
+}
+
+extension CartViewController: CartViewModelDelegate {
+    func reloadTableView() {
+        tableView.reloadData()
+    }
+    
+    func updateTotals(subtotal: Double, total: Double) {
+        subtotalPriceLabel.text = String(format: "$%.2f", subtotal)
+        totalPriceLabel.text = String(format: "$%.2f", total)
+    }
+    
+    func toggleEmptyState(isEmpty: Bool) {
+        centerLabel.isHidden = !isEmpty
+        tableView.isHidden = isEmpty
+        summaryView.isHidden = isEmpty
     }
 }

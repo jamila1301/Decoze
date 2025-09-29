@@ -82,7 +82,7 @@ final class CustomTextField: UIView {
     private func setupUI() {
         self.layer.cornerRadius = 25
         self.layer.borderWidth = 1
-        self.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        self.layer.borderColor = UIColor.lightGrayBorder.cgColor
         self.translatesAutoresizingMaskIntoConstraints = false
         
         addSubview(leftImageView)
@@ -120,8 +120,8 @@ final class CustomTextField: UIView {
     }
     
     private func updateRightButtonIcon() {
-        let iconName = textField.isSecureTextEntry ? "eyeClosedIcon" : "eyeIcon"
-        rightButton.setImage(UIImage(named: iconName), for: .normal)
+        let iconName: UIImage = textField.isSecureTextEntry ? .eyeClosedIcon : .eyeIcon
+        rightButton.setImage(iconName, for: .normal)
     }
     
     @objc private func rightButtonTapped() {

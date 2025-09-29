@@ -34,7 +34,7 @@ final class CategoryCategoriesCollectionViewCell: UICollectionViewCell {
         v.backgroundColor = .clear
         v.layer.cornerRadius = 16
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         return v
     }()
     
@@ -55,7 +55,7 @@ final class CategoryCategoriesCollectionViewCell: UICollectionViewCell {
         
         centerLabel.snp.makeConstraints { make in
             make.verticalEdges.equalToSuperview().inset(10)
-            make.horizontalEdges.equalToSuperview().inset(36)
+            make.horizontalEdges.equalToSuperview().inset(30)
         }
         
         labelView.snp.makeConstraints { make in

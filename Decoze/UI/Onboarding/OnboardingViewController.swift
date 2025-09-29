@@ -10,6 +10,8 @@ import SnapKit
 
 final class OnboardingViewController: UIViewController {
     
+    private let vm = OnboardingViewModel()
+    
     private let topImageView: UIImageView = {
         let v = UIImageView()
         v.image = .onboardingLogo
@@ -75,9 +77,10 @@ final class OnboardingViewController: UIViewController {
         v.alignment = .center
         return v
     }()
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        vm.delegate = self
         setupUI()
     }
     
@@ -117,8 +120,13 @@ final class OnboardingViewController: UIViewController {
     }
     
     @objc private func didTapGetStartedButton() {
-        let vc = SignInViewController()
-        self.navigationController?.pushViewController(vc, animated: true)
+        vm.didTapGetStarted()
     }
 }
 
+extension OnboardingViewController: OnboardingViewModelDelegate {
+    func navigateToSignIn() {
+        let vc = SignInViewController()
+        navigationController?.pushViewController(vc, animated: true)
+    }
+}
