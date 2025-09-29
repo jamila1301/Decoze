@@ -1,19 +1,26 @@
 //
-//  HomeTopSellingCollectionViewCell.swift
+//  CategoryItemsCollectionViewCell.swift
 //  Decoze
 //
-//  Created by Jamila Mahammadli on 16.08.25.
+//  Created by Jamila Mahammadli on 17.08.25.
 //
 
 import UIKit
 
-final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
+protocol CategoryItemsCollectionViewCellDelegate: AnyObject {
+    func didTapAddToCart(item: CategoryItemsCollectionViewCell.Item)
+}
+
+final class CategoryItemsCollectionViewCell: UICollectionViewCell {
     
     private var isFavorite = false
+    weak var delegate: CategoryItemsCollectionViewCellDelegate?
     
     private let productImageView: UIImageView = {
         let v = UIImageView()
-        v.contentMode = .scaleAspectFit
+        v.contentMode = .scaleAspectFill
+        v.clipsToBounds = true
+        v.layer.cornerRadius = 6
         return v
     }()
     
@@ -71,7 +78,7 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
         let v = UIView()
         v.layer.borderWidth = 1
         v.layer.cornerRadius = 8
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         return v
     }()
     
@@ -89,6 +96,14 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
         return v
     }()
     
+    private lazy var addButton: UIButton = {
+        let v = UIButton(type: .system)
+        v.setImage(.addIcon, for: .normal)
+        v.isUserInteractionEnabled = true
+        v.addTarget(self, action: #selector(didTapAdd), for: .touchUpInside)
+        return v
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupUI()
@@ -99,13 +114,15 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
     }
     
     private func setupUI() {
+        contentView.backgroundColor = .screenBackground
+        
         contentView.addSubview(mainView)
         
         [productImageView, titleLabel, productNameLabel, priceLabel, ratingStackView].forEach { v in
             mainStackView.addArrangedSubview(v)
         }
         
-        [mainStackView, favoriteImageView].forEach { v in
+        [mainStackView, favoriteImageView, addButton].forEach { v in
             mainView.addSubview(v)
         }
         
@@ -114,7 +131,7 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
         }
         
         productImageView.snp.makeConstraints { make in
-            make.width.equalTo(122)
+            make.width.equalTo(168)
             make.height.equalTo(144)
         }
         
@@ -134,6 +151,12 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
         starIcon.snp.makeConstraints { make in
             make.size.equalTo(12)
         }
+        
+        addButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(10)
+            make.bottom.equalToSuperview().inset(10)
+            make.size.equalTo(20)
+        }
     }
     
     @objc private func didTapFavorite() {
@@ -144,11 +167,22 @@ final class HomeTopSellingCollectionViewCell: UICollectionViewCell {
             favoriteImageView.image = .heart3
         }
     }
+    
+    @objc private func didTapAdd() {
+        guard let item = currentItem else {
+            return
+        }
+        delegate?.didTapAddToCart(item: item)
+    }
+    
+    private var currentItem: Item?
+
 }
 
-extension HomeTopSellingCollectionViewCell {
+extension CategoryItemsCollectionViewCell {
     struct Item {
-        let image: UIImage
+        let id: String
+        let image: String
         let title: String
         let productName: String
         let price: String
@@ -156,10 +190,11 @@ extension HomeTopSellingCollectionViewCell {
     }
     
     func configure(item: Item) {
-        self.productImageView.image = item.image
+        self.currentItem = item
+        self.productImageView.downloadImage(from: item.image)
         self.titleLabel.text = item.title
         self.productNameLabel.text = item.productName
-        self.priceLabel.text = "$ \(item.price)"
+        self.priceLabel.text = item.price
         self.ratingLabel.text = item.rating
     }
 }

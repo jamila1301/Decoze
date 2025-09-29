@@ -9,12 +9,14 @@ import UIKit
 
 final class ProfileViewController: UIViewController {
     
+    private let userDefaultsHelper: UserDefaultsHelper = UserDefaultsHelperImpl()
+    
     private let profileImageView: UIImageView = {
         let v = UIImageView()
         v.contentMode = .scaleAspectFit
         v.clipsToBounds = true
-        v.layer.cornerRadius = 72
-        v.image = UIImage(named: "noProfile")
+        v.layer.cornerRadius = 60
+        v.image = UIImage.noProfile
         return v
     }()
     
@@ -50,7 +52,7 @@ final class ProfileViewController: UIViewController {
     private let heartView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -58,7 +60,7 @@ final class ProfileViewController: UIViewController {
     private let cartView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -183,26 +185,27 @@ final class ProfileViewController: UIViewController {
     private let languageView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 22
         return v
     }()
     
-    private let logoutButton: UIButton = {
+    private lazy var logoutButton: UIButton = {
         let v = UIButton()
         v.setTitle("   Logout", for: .normal)
         v.setTitleColor(.redPrimary, for: .normal)
         v.setImage(.logout, for: .normal)
         v.imageView?.contentMode = .scaleAspectFit
+        v.addTarget(self, action: #selector(didTapLogout), for: .touchUpInside)
         return v
     }()
     
     private let parentStackView: UIStackView = {
         let v = UIStackView()
         v.axis = .vertical
-        v.spacing = 36
+        v.spacing = 20
         v.alignment = .center
-        v.distribution = .fillProportionally
+        v.distribution = .equalSpacing
         return v
     }()
     
@@ -210,13 +213,6 @@ final class ProfileViewController: UIViewController {
         super.viewDidLoad()
         title = "Profile"
         setupUI()
-        setupNavigationBarLeftButton()
-    }
-    
-    private func setupNavigationBarLeftButton() {
-        let leftButton = UIBarButtonItem(image: .arrowLeft, style: .done, target: self, action: #selector(didTapLeftButton))
-        leftButton.tintColor = .screenBackground
-        navigationItem.setLeftBarButton(leftButton, animated: true)
     }
     
     private func setupUI() {
@@ -259,31 +255,42 @@ final class ProfileViewController: UIViewController {
         parentStackView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(40)
             make.horizontalEdges.equalToSuperview().inset(24)
-            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-10)
+            make.bottom.equalTo(view.safeAreaLayoutGuide).inset(10)
         }
         
         profileImageView.snp.makeConstraints { make in
-            make.size.equalTo(144)
+            make.size.equalTo(120)
         }
         
         heartButton.snp.makeConstraints { make in
-            make.size.equalTo(36)
-            make.edges.equalToSuperview().inset(16)
+            make.size.equalTo(30)
+            make.edges.equalToSuperview().inset(15)
         }
         
         cartButton.snp.makeConstraints { make in
-            make.size.equalTo(36)
-            make.edges.equalToSuperview().inset(16)
+            make.size.equalTo(30)
+            make.edges.equalToSuperview().inset(15)
         }
         
         languageStackView.snp.makeConstraints { make in
             make.verticalEdges.equalToSuperview().inset(15)
             make.horizontalEdges.equalToSuperview().inset(28)
         }
+        
+        logoutButton.snp.makeConstraints { make in
+            make.height.equalTo(40)
+        }
     }
     
-    @objc private func didTapLeftButton() {
-        self.navigationController?.popViewController(animated: true)
+    @objc private func didTapLogout() {
+        userDefaultsHelper.save(key: .isSignedIn, value: false)
+        userDefaultsHelper.save(key: .userId, value: "")
+        
+        guard let sceneDelegate = UIApplication.shared.connectedScenes.first?.delegate as? SceneDelegate,
+              let window = sceneDelegate.window else { return }
+        
+        let onboardingVC = OnboardingViewController()
+        window.rootViewController = UINavigationController(rootViewController: onboardingVC)
     }
     
     @objc private func didTapPrivacyPolicy() {}
@@ -299,5 +306,5 @@ final class ProfileViewController: UIViewController {
     @objc private func didTapHelpCenter() {}
     
     @objc private func didTapLanguage() {}
-
+    
 }

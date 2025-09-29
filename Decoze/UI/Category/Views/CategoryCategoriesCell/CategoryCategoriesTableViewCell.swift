@@ -30,6 +30,7 @@ final class CategoryCategoriesTableViewCell: UITableViewCell {
         v.backgroundColor = .screenBackground
         v.delegate = self
         v.dataSource = self
+        v.isScrollEnabled = false
         v.showsHorizontalScrollIndicator = false
         v.showsVerticalScrollIndicator = false
         v.register(CategoryCategoriesCollectionViewCell.self, forCellWithReuseIdentifier: CategoryCategoriesCollectionViewCell.identifier)

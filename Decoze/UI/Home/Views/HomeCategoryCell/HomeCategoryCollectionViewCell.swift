@@ -35,7 +35,7 @@ final class HomeCategoryCollectionViewCell: UICollectionViewCell {
         v.backgroundColor = .clear
         v.layer.cornerRadius = 8
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         return v
     }()
     

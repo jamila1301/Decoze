@@ -94,7 +94,7 @@ final class CartProductTableViewCell: UITableViewCell {
         let v = UIView()
         v.layer.cornerRadius = 6
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         return v
     }()
     

@@ -27,6 +27,7 @@ final class CategoryItemsTableViewCell: UITableViewCell {
         
         let v = UICollectionView(frame: .zero, collectionViewLayout: layout)
         v.backgroundColor = .screenBackground
+        v.isScrollEnabled = false
         v.showsHorizontalScrollIndicator = false
         v.showsVerticalScrollIndicator = false
         v.delegate = self
@@ -53,7 +54,7 @@ final class CategoryItemsTableViewCell: UITableViewCell {
             make.top.equalToSuperview().offset(48)
             make.horizontalEdges.equalToSuperview()
             make.bottom.equalToSuperview()
-            make.height.equalTo(906)
+            make.height.equalTo(0)
         }
     }
 }
@@ -65,6 +66,12 @@ extension CategoryItemsTableViewCell {
     func configure(item: Item) {
         self.itemsList = item.itemsList
         self.collectionView.reloadData()
+        collectionView.layoutIfNeeded()
+        
+        let height = collectionView.collectionViewLayout.collectionViewContentSize.height
+        collectionView.snp.updateConstraints { make in
+            make.height.equalTo(height)
+        }
     }
 }
 

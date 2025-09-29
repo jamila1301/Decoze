@@ -59,7 +59,7 @@ final class HomeBannerCollectionViewCell: UICollectionViewCell {
     private let bannerMainStackView: UIStackView = {
         let v = UIStackView()
         v.axis = .horizontal
-        v.spacing = 32
+        v.spacing = 25
         v.alignment = .center
         return v
     }()
@@ -93,7 +93,7 @@ final class HomeBannerCollectionViewCell: UICollectionViewCell {
         bannerView.addSubview(bannerMainStackView)
         
         bannerMainStackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(20)
+            make.edges.equalToSuperview().inset(15)
         }
         
         bannerView.snp.makeConstraints { make in

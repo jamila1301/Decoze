@@ -11,7 +11,7 @@ final class SignInViewController: UIViewController {
     
     private var isRemembered = false
     
-    private let manager: CoreUsersDataManager = CoreUsersDataManager()
+    private let vm = SignInViewModel()
     
     private let topLabel: UILabel = {
         let v = UILabel()
@@ -100,7 +100,7 @@ final class SignInViewController: UIViewController {
     private let facebookView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -108,7 +108,7 @@ final class SignInViewController: UIViewController {
     private let googleView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -116,7 +116,7 @@ final class SignInViewController: UIViewController {
     private let appleView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -124,7 +124,7 @@ final class SignInViewController: UIViewController {
     private let signUpLabel: UILabel = {
         let v = UILabel()
         v.text = "Don’t have an account? "
-        v.textColor = UIColor(named: "textLightGrayColor")
+        v.textColor = UIColor.textLightGray
         v.font = .systemFont(ofSize: 14, weight: .regular)
         return v
     }()
@@ -237,6 +237,7 @@ final class SignInViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        vm.delegate = self
         setupUI()
         setupNavigationBarLeftButton()
     }
@@ -345,8 +346,7 @@ final class SignInViewController: UIViewController {
     }
     
     @objc private func didTapSignUpButton() {
-        let vc = SignUpViewController()
-        self.navigationController?.pushViewController(vc, animated: true)
+        vm.didTapSignUp()
     }
     
     @objc private func didTapRememberMe() {
@@ -360,28 +360,36 @@ final class SignInViewController: UIViewController {
     
     @objc private func didTapSignInButton() {
         [emailErrorLabel, passwordErrorLabel, mainErrorLabel].forEach { $0.isHidden = true }
-        
-        var isValid = true
-        
-        if (emailTextField.text ?? "").isEmpty {
-            emailErrorLabel.isHidden = false
-            isValid = false
-        }
-        
-        if (passwordTextField.text ?? "").isEmpty {
-            passwordErrorLabel.isHidden = false
-            isValid = false
-        }
-        
-        guard isValid else { return }
-        
-        if let userExist = manager.checkUser(email: emailTextField.text ?? "", password: passwordTextField.text ?? "") {
-            let vc = BaseTabBar()
-            vc.userId = userExist.id ?? ""
-            self.navigationController?.pushViewController(vc, animated: true)
-        } else {
-            mainErrorLabel.isHidden = false
-        }
+        vm.didTapSignIn(
+            email: emailTextField.text,
+            password: passwordTextField.text,
+            rememberMe: isRemembered
+        )
     }
     
+}
+
+extension SignInViewController: SignInViewModelDelegate {
+    func navigateToHome(userId: String) {
+        let vc = BaseTabBar()
+        vc.userId = userId
+        navigationController?.pushViewController(vc, animated: true)
+    }
+    
+    func navigateToSignUp() {
+        let vc = SignUpViewController()
+        navigationController?.pushViewController(vc, animated: true)
+    }
+    
+    func showEmailError() {
+        emailErrorLabel.isHidden = false
+    }
+    
+    func showPasswordError() {
+        passwordErrorLabel.isHidden = false
+    }
+    
+    func showMainError() {
+        mainErrorLabel.isHidden = false
+    }
 }

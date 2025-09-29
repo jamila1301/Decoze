@@ -11,8 +11,8 @@ final class SignUpViewController: UIViewController {
     
     private var isRemembered = false
     
-    private let manager: CoreUsersDataManager = CoreUsersDataManager()
-    
+    private let vm = SignUpViewModel()
+        
     private let topLabel: UILabel = {
         let v = UILabel()
         v.text = "Create your\ndecoze account"
@@ -101,7 +101,7 @@ final class SignUpViewController: UIViewController {
     private let facebookView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -109,7 +109,7 @@ final class SignUpViewController: UIViewController {
     private let googleView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -117,7 +117,7 @@ final class SignUpViewController: UIViewController {
     private let appleView: UIView = {
         let v = UIView()
         v.layer.borderWidth = 1
-        v.layer.borderColor = UIColor(named: "lightGrayBorderColor")?.cgColor
+        v.layer.borderColor = UIColor.lightGrayBorder.cgColor
         v.layer.cornerRadius = 10
         return v
     }()
@@ -125,7 +125,7 @@ final class SignUpViewController: UIViewController {
     private let signInLabel: UILabel = {
         let v = UILabel()
         v.text = "Already have an account? "
-        v.textColor = UIColor(named: "textLightGrayColor")
+        v.textColor = UIColor.textLightGray
         v.font = .systemFont(ofSize: 14, weight: .regular)
         return v
     }()
@@ -235,9 +235,10 @@ final class SignUpViewController: UIViewController {
         v.spacing = 4
         return v
     }()
-        
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        vm.delegate = self
         setupUI()
         setupNavigationBarLeftButton()
     }
@@ -302,7 +303,7 @@ final class SignUpViewController: UIViewController {
         }
                 
         mainStackView.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(30)
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(25)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(25)
         }
         
@@ -346,7 +347,7 @@ final class SignUpViewController: UIViewController {
     }
     
     @objc private func didTapSignInButton() {
-        self.navigationController?.popViewController(animated: true)
+        vm.didTapSignIn()
     }
     
     @objc private func didTapRememberMe() {
@@ -361,31 +362,29 @@ final class SignUpViewController: UIViewController {
     @objc private func didTapSignUpButton() {
         [emailErrorLabel, passwordErrorLabel, mainErrorLabel].forEach { $0.isHidden = true }
         
-        var isValid = true
-        
-        if (emailTextField.text ?? "").isEmpty {
-            emailErrorLabel.isHidden = false
-            isValid = false
-        }
-        
-        if (passwordTextField.text ?? "").isEmpty {
-            passwordErrorLabel.isHidden = false
-            isValid = false
-        }
-        
-        guard isValid else { return }
-        
-        if manager.checkUserWithEmail(email: emailTextField.text ?? "") != nil {
-            mainErrorLabel.isHidden = false
-            return
-        } else {
-            manager.addUser(
-                email: emailTextField.text ?? "",
-                password: passwordTextField.text ?? ""
-            )
-            let vc = SignInViewController()
-            self.navigationController?.pushViewController(vc, animated: true)
-        }
+        vm.didTapSignUp(
+            email: emailTextField.text,
+            password: passwordTextField.text,
+            rememberMe: isRemembered
+        )
     }
 
+}
+
+extension SignUpViewController: SignUpViewModelDelegate {
+    func navigateToSignIn() {
+        navigationController?.popViewController(animated: true)
+    }
+    
+    func showEmailError() {
+        emailErrorLabel.isHidden = false
+    }
+    
+    func showPasswordError() {
+        passwordErrorLabel.isHidden = false
+    }
+    
+    func showMainError() {
+        mainErrorLabel.isHidden = false
+    }
 }
